@@ -1,0 +1,60 @@
+Summary,Issue Type,Priority,Labels,Description
+The oldest orders are missing from the orders list,Bug,High,claude-workshop,"The footer of the orders list says there are 23 orders, but I can only ever see 20 of them.
+It says ""Page 2 of 2"" and the Next button is greyed out. The three oldest orders (1001 to 1003) are nowhere,
+unless I search for them by number, and then they show up fine.
+
+**Expected:** every order can be reached by paging through the list."
+Tax on invoices does not match Finance's numbers,Bug,High,claude-workshop,"Our month-end check recalculates tax for every invoice and a good number of them are off.
+Usually it is a cent. On orders that used a discount code it is a lot more: order 1002 (one Desk Lamp, code WELCOME10)
+shows $2.89 tax and we get $2.60.
+
+Order 1009 (Gel Pens + Sticky Notes, no code) shows $0.72 and we get $0.73.
+
+**Expected:** tax follows the pricing rules in `docs/business-rules.md`."
+Evening orders land on the wrong day in the dashboard,Bug,Medium,claude-workshop,"The ""Sales by day"" table does not match my till reports. Thursday Nov 19 looks too quiet and Friday Nov 20 too busy.
+Order 1012 was placed at 9:30pm on the 19th (the orders list even says so) but the dashboard counts it on the 20th.
+It seems to be only orders placed in the evening.
+
+**Expected:** the dashboard counts an order on the day it was placed, store time."
+Stock went negative on Standing Mats,Bug,High,claude-workshop,"We had 5 Standing Mats. Someone placed one order and the dashboard now shows ""-3 left"".
+I thought the system refused orders bigger than the stock, and it does when I try to order 6.
+The customer says they added the mat to the order twice by accident, 4 each time, using ""Add another item"".
+
+**Expected:** an order is refused when it asks for more than we have."
+Search shows the wrong orders when I type quickly,Bug,Medium,claude-workshop,"When I type ""ann"" in the orders search box at normal speed, the list ends up showing people who are not Ann at all
+(Dana Whitfield, Farid Hosseini). The search box still says ""ann"". If I type one letter at a time and wait, it is fine.
+It is not every time, but most of the time.
+
+**Expected:** the list always matches what is in the search box."
+Invoice total changes every time I refresh,Bug,Highest,claude-workshop,"Order 1014 (10 Notebooks). I opened the invoice, then refreshed, and the total was different. Refreshed again, different again.
+It mostly creeps down. Just opening the orders list changes it too. Order 1004 does the same. Most other orders are fine.
+Restarting the server puts the numbers back, and then it starts again.
+
+**Expected:** an invoice total does not change unless the order changes."
+Export the orders list to CSV,Story,Medium,claude-workshop,"Finance needs the orders list in a spreadsheet.
+
+**Acceptance criteria**
+
+- `GET /api/orders/export.csv` returns `text/csv` with a header row and one row per order:
+  `id,customer,status,placed_at,items,total`
+- `total` is in dollars with two decimals (for example `49.27`). `placed_at` is the stored ISO timestamp.
+- It honours the same `q`, `status`, `sort` and `dir` parameters as the list, and is **not** paginated.
+- Customer names containing a comma or a quote are escaped correctly.
+- The orders page has an ""Export CSV"" link that exports what the current filters show.
+- Covered by tests."
+Tidy up the reports module,Task,Low,claude-workshop,"`server/src/services/reports.ts` has three functions that are nearly the same nested loop written three times.
+It is hard to read and every new report copies the pattern again.
+
+**Acceptance criteria**
+
+- No change in behaviour. The API responses are identical before and after.
+- The duplicated grouping logic exists once.
+- Existing tests still pass, and there are tests that would catch a change in the output."
+Sorting orders by total is in a strange order,Bug,Low,claude-workshop,"Sort by total, ascending. I get something like $108.23, then $15.53, then $16.78. An order over $100 comes before one under $20.
+Sorting by date and by customer both look right.
+
+**Expected:** sorting by total goes from the smallest amount to the largest."
+Cancelled orders do not give their stock back,Bug,Medium,claude-workshop,"I placed a test order for 2 Desk Lamps (stock went 15 to 13, good) and cancelled it. Stock is still 13.
+We are losing sellable stock every time an order is cancelled.
+
+**Expected:** cancelling an order returns its items to stock."
