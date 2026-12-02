@@ -65,7 +65,7 @@ Then in a Claude Code session run `/mcp` and sign in to Atlassian in the browser
 Try it:
 
 ```text
-List my open Jira tickets in the current sprint, highest priority first.
+List my open Jira tickets with the label claude-workshop, highest priority first.
 ```
 
 ### Schedule it
