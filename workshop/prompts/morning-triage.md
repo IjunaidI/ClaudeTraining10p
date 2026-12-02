@@ -5,7 +5,7 @@ Paste the block below as the prompt of a scheduled task that runs on weekday mor
 ```text
 Run the triage-tickets skill for my open tickets.
 
-Source: my open Jira tickets assigned to me in the current sprint, using the Atlassian connector. If the connector is not available, say so in the first line and use the Markdown files in tickets/ instead.
+Source: my open Jira tickets assigned to me with the label claude-workshop, using the Atlassian connector (JQL: assignee = currentUser() AND labels = claude-workshop AND statusCategory != Done). On a real project, swap the label filter for your sprint: sprint in openSprints(). If the connector is not available, say so in the first line and use the Markdown files in tickets/ instead.
 
 Produce, in this order:
 1. A summary table: key, type, priority, status, and a one-line restatement of each ticket in plain words.
