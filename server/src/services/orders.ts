@@ -62,11 +62,14 @@ export function createOrder(input: CreateOrderInput, now: Date = new Date()): Or
   const discountCode = input.discountCode ? input.discountCode.trim().toUpperCase() : null;
   if (discountCode && !isValidDiscountCode(discountCode)) throw new HttpError(400, `Unknown discount code ${discountCode}`);
 
+  const requestedQty = new Map<string, number>();
   for (const line of input.lines) {
     const product = db.products.find((p) => p.id === line.productId);
     if (!product) throw new HttpError(400, `Unknown product ${line.productId}`);
     if (!Number.isInteger(line.qty) || line.qty <= 0) throw new HttpError(400, 'Quantity must be a positive whole number');
-    if (product.stock < line.qty) throw new HttpError(409, `Not enough stock for ${product.name}`);
+    const requested = (requestedQty.get(product.id) ?? 0) + line.qty;
+    requestedQty.set(product.id, requested);
+    if (product.stock < requested) throw new HttpError(409, `Not enough stock for ${product.name}`);
   }
 
   const order: Order = {
