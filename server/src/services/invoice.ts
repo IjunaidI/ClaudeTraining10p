@@ -1,5 +1,5 @@
 import { formatCents } from '../lib/money';
-import { lineTotalCents, priceOrder } from '../lib/pricing';
+import { lineTotalCents, priceOrder, withVolumePricing } from '../lib/pricing';
 import type { OrderTotals } from '../types';
 import { getOrder } from './orders';
 
@@ -23,7 +23,7 @@ export function buildInvoice(orderId: number): Invoice {
     placedAt: order.placedAt,
     status: order.status,
     discountCode: order.discountCode,
-    lines: order.lines.map((line) => ({
+    lines: withVolumePricing(order.lines).map((line) => ({
       name: line.name,
       qty: line.qty,
       unitPriceCents: line.unitPriceCents,
