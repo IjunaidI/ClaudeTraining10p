@@ -96,11 +96,19 @@ const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   cancelled: [],
 };
 
+function restock(order: Order): void {
+  for (const line of order.lines) {
+    const product = db.products.find((p) => p.id === line.productId)!;
+    product.stock += line.qty;
+  }
+}
+
 export function updateStatus(id: number, next: OrderStatus): Order {
   const order = getOrder(id);
   if (!ALLOWED_TRANSITIONS[order.status]?.includes(next)) {
     throw new HttpError(409, `Cannot move an order from ${order.status} to ${next}`);
   }
+  if (next === 'cancelled') restock(order);
   order.status = next;
   return order;
 }
