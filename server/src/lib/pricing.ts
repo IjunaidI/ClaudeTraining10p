@@ -16,14 +16,15 @@ export function lineTotalCents(line: OrderLine): number {
   return line.unitPriceCents * line.qty;
 }
 
-/** Applies volume pricing: lines at or above the volume quantity get a cheaper unit price. */
-function withVolumePricing(lines: OrderLine[]): OrderLine[] {
-  for (const line of lines) {
-    if (line.qty >= config.volumeMinQty) {
-      line.unitPriceCents = line.unitPriceCents - percentOf(line.unitPriceCents, config.volumeDiscountPercent);
-    }
-  }
-  return lines;
+/**
+ * Applies volume pricing: lines at or above the volume quantity get a cheaper unit price.
+ * Returns new lines; the price stored on the order is never changed.
+ */
+export function withVolumePricing(lines: OrderLine[]): OrderLine[] {
+  return lines.map((line) => {
+    if (line.qty < config.volumeMinQty) return line;
+    return { ...line, unitPriceCents: line.unitPriceCents - percentOf(line.unitPriceCents, config.volumeDiscountPercent) };
+  });
 }
 
 export function priceOrder(order: Pick<Order, 'lines' | 'discountCode'>): OrderTotals {
