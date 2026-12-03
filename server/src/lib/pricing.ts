@@ -34,7 +34,7 @@ export function priceOrder(order: Pick<Order, 'lines' | 'discountCode'>): OrderT
   const percent = order.discountCode ? (DISCOUNT_CODES[order.discountCode] ?? 0) : 0;
   const discountCents = percentOf(subtotalCents, percent);
 
-  const taxCents = lines.reduce((sum, line) => sum + bpsOf(lineTotalCents(line), config.taxRateBps), 0);
+  const taxCents = bpsOf(subtotalCents - discountCents, config.taxRateBps);
 
   const shippingCents = subtotalCents - discountCents >= config.freeShippingThresholdCents ? 0 : config.shippingCents;
 
